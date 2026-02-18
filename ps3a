@@ -1,0 +1,40 @@
+
+def savings_after_36_months(starting_salary, savings_rate):
+    r = 0.04
+    semi_annual_raise = 0.07
+    months = 36
+    savings = 0.0
+    monthly_salary = starting_salary / 12
+    for month in range(1, months + 1):
+        savings += savings * (r / 12) + monthly_salary * savings_rate
+        if month % 6 == 0:
+            monthly_salary *= (1 + semi_annual_raise)
+    return savings
+def find_best_savings_rate(starting_salary):
+    total_cost = 1000000
+    down_payment = total_cost * 0.25
+    epsilon = 100
+    low, high = 0.0, 1.0
+    steps = 0
+    if savings_after_36_months(starting_salary, 1.0) < down_payment:
+        return None, steps
+    while True:
+        steps += 1
+        mid = (low + high) / 2
+        current_savings = savings_after_36_months(starting_salary, mid)
+        if abs(current_savings - down_payment) <= epsilon:
+            return mid, steps
+        elif current_savings < down_payment:
+            low = mid
+        else:
+            high = mid
+        if steps > 100:
+            break
+    return mid, steps
+starting_salary = float(input("Enter the starting salary: "))
+rate, steps = find_best_savings_rate(starting_salary)
+if rate is None:
+    print("It is not possible to pay the down payment in three years.")
+else:
+    print("Best savings rate:", round(rate, 4))
+    print("Steps in bisection search:", steps)
